@@ -32,6 +32,34 @@ public class P_47_PermutationsII {
         }
     }
 
+    class Solution2 {
+        public List<List<Integer>> permuteUnique(int[] nums) {
+            List<List<Integer>> res = new ArrayList<>();
+            Arrays.sort(nums);
+            backtrack(new ArrayList<>(), res, nums, new boolean[nums.length]);
+            return res;
+        }
+
+        private void backtrack(List<Integer> curr, List<List<Integer>> res, int[] nums, boolean[] used) {
+            if (curr.size() == nums.length) {
+                res.add(new ArrayList<>(curr));
+                return;
+            }
+
+            int last = Integer.MIN_VALUE;
+            for (int i = 0; i < nums.length; i++) {
+                if (!used[i] && nums[i] != last) {
+                    curr.add(nums[i]);
+                    used[i] = true;
+                    last = nums[i];
+                    backtrack(curr, res, nums, used);
+                    curr.remove(curr.size() - 1);
+                    used[i] = false;
+                }
+            }
+        }
+    }
+
     private static int factorial(int n) {
         int result = 1;
         for (int k = 2; k <= n; k++) {
@@ -123,7 +151,28 @@ public class P_47_PermutationsII {
         }
 
         System.out.println("\n" + "=".repeat(50));
+
+        System.out.println("\nRunning tests for P_47_PermutationsII.Solution2.permuteUnique\n");
+        int pass2 = 0;
+        for (int i = 0; i < tests.length; i++) {
+            int[] nums = tests[i];
+            Solution2 solver = outer.new Solution2();
+            // Pass a copy since Solution2 sorts nums in place
+            List<List<Integer>> actual = solver.permuteUnique(nums.clone());
+
+            boolean ok = isValid(nums, actual);
+            if (ok)
+                pass2++;
+            int expectedCount = uniqueCount(nums);
+            String output = expectedCount <= 6 ? ", output=" + actual : "";
+            System.out.printf("Test %d: nums=%s => expected count=%d, actual count=%d%s => %s\n",
+                    i + 1, Arrays.toString(nums), expectedCount, actual.size(), output,
+                    (ok ? "PASS" : "FAIL"));
+        }
+
+        System.out.println("\n" + "=".repeat(50));
         System.out.printf("Overall Summary:\n");
         System.out.printf("Solution.permuteUnique: %d/%d tests passed\n", pass1, tests.length);
+        System.out.printf("Solution2.permuteUnique: %d/%d tests passed\n", pass2, tests.length);
     }
 }
