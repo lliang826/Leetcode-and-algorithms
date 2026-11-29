@@ -5,6 +5,65 @@ import java.util.List;
 import java.util.Set;
 
 public class P_46_Permutations {
+    /*
+    Backtracking is a form of DFS where each branch represents a different possibility,
+    and we want to exhaust all possibilities.
+
+    DFS: visit every node in the tree, and never visit a node more than once
+    Backtracking: tree isn't given, it has to be interpreted based on the given problem.
+    We visit every node in the tree, but if a condition is met, or if we know
+    that the current branch cannot fulfill the condition (pruning) we "backtrack" to a
+    previously visited node by undoing the modification to the current node, then go
+    down another branch
+
+    Backtracking is an efficient way to solve a problem through exhaustive search, but
+    because going through all possibilities usually produces exponential time complexities,
+    backtracking problems usually have small input constraints (n <= ~15).
+
+    Template:
+
+    // let curr represent the thing you are building
+    // it could be an array or a combination of variables
+
+    function backtrack(curr) {
+        if (base case) {
+            Increment or add to answer
+            return
+        }
+
+        for (iterate over input) {
+            Modify curr
+            backtrack(curr)
+            Undo whatever modification was done to curr
+        }
+    }
+
+
+
+    For this problem, because we want to find all permutations of the integers in the
+    input array, we can apply backtracking. 
+
+    The base case is when the length of the current ArrayList is equal to the length of
+    the input array (a permutation has all the same elements as the original array, just
+    in different order, so the length is the same).
+
+    We can iterate through the input array, and if an element isn't in the current array,
+    we add it to the current array. Then we call the backtrack method recursively, and
+    then we undo the modification to curr, which is to remove the element that we added.
+
+    Time: O(number of nodes) * O(work per node) => O(n! * n^2)
+    - O(n!) to find all the possibilities/nodes
+      - (n options for index 0, n - 1 for index 1, n - 2 for index 2, etc.)
+    - O(n * n * 1) => O(n^2) for work per node
+      - for loop to iterate through all elements in the input array
+      - for each element, the method contains() is O(n) because we have to check all 
+      elements in the array if the given element exists
+      - adding and deleting an element from an ArrayList is amortized O(1)
+
+    Space: O(n! * n + n) => O(n! * n)
+    - O(n! * n) for the result 2D array, which has n elements in each inner array
+    - O(n) for the recursion call stack
+    */
     class Solution {
         List<List<Integer>> res = new ArrayList<>();
         int[] nums;
@@ -31,6 +90,20 @@ public class P_46_Permutations {
         }
     }
 
+    /*
+    Pretty similar to the solution above, but with a major time complexity improvement:
+    instead of using the contains() method when checking for an element's existence in
+    an array, we can instead use a hashset, which brings the existence check from O(n)
+    down to O(1) constant time.
+
+    Also, instead of using class variables, we use method parameters.
+
+    Time: O(number of nodes) * O(work per node) => O(n! * n)
+    Space: O(n! * n + n + n) => O(n! * n)
+    - O(n! * n) for the results array
+    - O(n) for the recursion call stack
+    - O(n) for the hashset
+    */
     class Solution2 {
         public List<List<Integer>> permute(int[] nums) {
             List<List<Integer>> res = new ArrayList<>();
