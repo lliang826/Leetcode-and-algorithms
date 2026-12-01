@@ -96,6 +96,10 @@ public class P_46_Permutations {
     an array, we can instead use a hashset, which brings the existence check from O(n)
     down to O(1) constant time.
 
+    This solution has a better big O time complexity, but given the input size from the
+    problem constraints, it's slower than the solution above on Leetcode because of
+    hashing overhead.
+
     Also, instead of using class variables, we use method parameters.
 
     Time: O(number of nodes) * O(work per node) => O(n! * n)
@@ -129,6 +133,11 @@ public class P_46_Permutations {
         }
     }
 
+    /*
+    Identical to Solution2 above, but it uses class variables instead of method parameters.
+
+    Same time and space complexities.
+    */
     class Solution3 {
         List<List<Integer>> res = new ArrayList<>();
         int[] nums;
@@ -157,17 +166,25 @@ public class P_46_Permutations {
         }
     }
 
-    class Solution4 {
-        List<List<Integer>> res = new ArrayList<>();
-        int[] nums;
+    /*
+    The cleanest and most optimal approach. Instead of using a hashset, we can use a boolean
+    array to track which indices from the input array are used or not. This boolean array
+    replaces the hashset, and it's faster because no hash codes are needed.
 
+    This boolean array approach is also the only one that works if the input array contains
+    duplicate values. The previous HashSet approaches do not allow duplicate values, so we
+    must check the indices like we do here.
+
+    Same time and space complexities as Solution2 and Solution3. 
+    */
+    class Solution4 {
         public List<List<Integer>> permute(int[] nums) {
-            this.nums = nums;
-            backtrack(new ArrayList<>(), new boolean[nums.length]);
+            List<List<Integer>> res = new ArrayList<>();
+            backtrack(new ArrayList<>(), res, nums, new boolean[nums.length]);
             return res;
         }
 
-        private void backtrack(List<Integer> curr, boolean[] used) {
+        private void backtrack(List<Integer> curr, List<List<Integer>> res, int[] nums, boolean[] used) {
             if (curr.size() == nums.length) {
                 res.add(new ArrayList<>(curr));
                 return;
@@ -177,7 +194,7 @@ public class P_46_Permutations {
                 if (!used[i]) {
                     curr.add(nums[i]);
                     used[i] = true;
-                    backtrack(curr, used);
+                    backtrack(curr, res, nums, used);
                     curr.remove(curr.size() - 1);
                     used[i] = false;
                 }
