@@ -60,6 +60,68 @@ public class P_47_PermutationsII {
         }
     }
 
+    class Solution3 {
+        public List<List<Integer>> permuteUnique(int[] nums) {
+            List<List<Integer>> res = new ArrayList<>();
+            Arrays.sort(nums);
+            backtrack(new ArrayList<>(), res, nums, new boolean[nums.length]);
+            return res;
+        }
+
+        private void backtrack(List<Integer> curr, List<List<Integer>> res, int[] nums, boolean[] used) {
+            if (curr.size() == nums.length) {
+                res.add(new ArrayList<>(curr));
+                return;
+            }
+
+            for (int i = 0; i < nums.length; i++) {
+                if (used[i]) {
+                    continue;
+                }
+                if (i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) {
+                    continue;
+                }
+
+                curr.add(nums[i]);
+                used[i] = true;
+                backtrack(curr, res, nums, used);
+                curr.remove(curr.size() - 1);
+                used[i] = false;
+            }
+        }
+    }
+
+    class Solution4 {
+        public List<List<Integer>> permuteUnique(int[] nums) {
+            List<List<Integer>> res = new ArrayList<>();
+            Map<Integer, Integer> map = new HashMap<>();
+            for (int i : nums) {
+                map.put(i, map.getOrDefault(i, 0) + 1);
+            }
+            backtrack(new ArrayList<>(), res, nums, map);
+            return res;
+        }
+
+        private void backtrack(List<Integer> curr, List<List<Integer>> res, int[] nums, Map<Integer, Integer> map) {
+            if (curr.size() == nums.length) {
+                res.add(new ArrayList<>(curr));
+                return;
+            }
+
+            for (int i : map.keySet()) {
+                if (map.get(i) == 0) {
+                    continue;
+                }
+
+                curr.add(i);
+                map.put(i, map.get(i) - 1);
+                backtrack(curr, res, nums, map);
+                curr.remove(curr.size() - 1);
+                map.put(i, map.get(i) + 1);
+            }
+        }
+    }
+
     private static int factorial(int n) {
         int result = 1;
         for (int k = 2; k <= n; k++) {
@@ -171,8 +233,49 @@ public class P_47_PermutationsII {
         }
 
         System.out.println("\n" + "=".repeat(50));
+
+        System.out.println("\nRunning tests for P_47_PermutationsII.Solution3.permuteUnique\n");
+        int pass3 = 0;
+        for (int i = 0; i < tests.length; i++) {
+            int[] nums = tests[i];
+            Solution3 solver = outer.new Solution3();
+            // Pass a copy since Solution3 sorts nums in place
+            List<List<Integer>> actual = solver.permuteUnique(nums.clone());
+
+            boolean ok = isValid(nums, actual);
+            if (ok)
+                pass3++;
+            int expectedCount = uniqueCount(nums);
+            String output = expectedCount <= 6 ? ", output=" + actual : "";
+            System.out.printf("Test %d: nums=%s => expected count=%d, actual count=%d%s => %s\n",
+                    i + 1, Arrays.toString(nums), expectedCount, actual.size(), output,
+                    (ok ? "PASS" : "FAIL"));
+        }
+
+        System.out.println("\n" + "=".repeat(50));
+
+        System.out.println("\nRunning tests for P_47_PermutationsII.Solution4.permuteUnique\n");
+        int pass4 = 0;
+        for (int i = 0; i < tests.length; i++) {
+            int[] nums = tests[i];
+            Solution4 solver = outer.new Solution4();
+            List<List<Integer>> actual = solver.permuteUnique(nums);
+
+            boolean ok = isValid(nums, actual);
+            if (ok)
+                pass4++;
+            int expectedCount = uniqueCount(nums);
+            String output = expectedCount <= 6 ? ", output=" + actual : "";
+            System.out.printf("Test %d: nums=%s => expected count=%d, actual count=%d%s => %s\n",
+                    i + 1, Arrays.toString(nums), expectedCount, actual.size(), output,
+                    (ok ? "PASS" : "FAIL"));
+        }
+
+        System.out.println("\n" + "=".repeat(50));
         System.out.printf("Overall Summary:\n");
         System.out.printf("Solution.permuteUnique: %d/%d tests passed\n", pass1, tests.length);
         System.out.printf("Solution2.permuteUnique: %d/%d tests passed\n", pass2, tests.length);
+        System.out.printf("Solution3.permuteUnique: %d/%d tests passed\n", pass3, tests.length);
+        System.out.printf("Solution4.permuteUnique: %d/%d tests passed\n", pass4, tests.length);
     }
 }
