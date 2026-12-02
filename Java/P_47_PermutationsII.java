@@ -7,6 +7,31 @@ import java.util.Map;
 import java.util.Set;
 
 public class P_47_PermutationsII {
+    /*
+    Backtracking. This problem is a followup to Leetcode 46; the input array may now
+    contain duplicates. 
+
+    The simplest approach is to do the exact same thing as Leetcode 46: have a boolean
+    array to track which indices have been used. And we put all curr arrays into a set
+    to filter out duplicates. This works, but it isn't an efficient solution since we 
+    have to traverse and backtrack down every branch before filtering with the set
+    (we could have avoided going down the unacceptable branches through pruning).
+
+    For example, with this solution, the input of [7,7,7,7,7,7,7,7] builds 40,320
+    permutations to only keep 1.
+
+    Time: O(n * n!)
+    - O(n!) for all possibilities/nodes
+    - O(n + n + 1) => O(n) for the work at each node
+        - O(n) for iterating through all the elements in the input array
+        - O(1) amortized for adding an element to the current ArrayList
+        - O(n) to copy curr into res
+
+    Space: O(n) if we don't mention the results array
+    - O(n) for the recursive call stack
+    - O(n * n!) for the results array
+    - O(n) for the boolean array
+    */
     class Solution {
         public List<List<Integer>> permuteUnique(int[] nums) {
             Set<List<Integer>> res = new HashSet<>();
@@ -32,6 +57,37 @@ public class P_47_PermutationsII {
         }
     }
 
+    /*
+    Backtracking with pruning to avoid duplicates. 
+
+    We sort the input array, then use a local variable to track the last value tried
+    in the current slot. If the next element has the same value, it would repeat the
+    same subtree, so we don't go down that branch (pruned). Because "last" is local,
+    each recursive call starts fresh, so equal values can still appear in later slots.
+
+    The input array must be sorted so we can compare the current value with the 
+    previous value. If there are duplicate values in the input array, sorting
+    groups them together.
+
+    Same time and space complexities as above (in the worst case scenario, there are
+    no duplicates and all elements in the input array are different). But if there are
+    duplicates, branches that cause duplicate permutations are pruned, which makes it
+    much more efficient than the solution above. The sorting for this solution doesn't
+    affect the time complexity because it's much smaller than the backtracking complexity.
+
+    Time: O(n log n + n * n!) => O(n * n!)
+    - O(n log n) to sort the input array
+    - O(n!) for all possibilities/nodes
+    - O(n + n + 1) => O(n) for the work at each node
+        - O(n) for iterating through all the elements in the input array
+        - O(1) amortized for adding an element to the current ArrayList
+        - O(n) to copy curr into res
+
+    Space: O(n) if we don't mention the results array
+    - O(n) for the recursive call stack
+    - O(n * n!) for the results array
+    - O(n) for the boolean array
+    */
     class Solution2 {
         public List<List<Integer>> permuteUnique(int[] nums) {
             List<List<Integer>> res = new ArrayList<>();
@@ -48,18 +104,43 @@ public class P_47_PermutationsII {
 
             int last = Integer.MIN_VALUE;
             for (int i = 0; i < nums.length; i++) {
-                if (!used[i] && nums[i] != last) {
-                    curr.add(nums[i]);
-                    used[i] = true;
-                    last = nums[i];
-                    backtrack(curr, res, nums, used);
-                    curr.remove(curr.size() - 1);
-                    used[i] = false;
+                if (used[i] || nums[i] == last) {
+                    continue;
                 }
+
+                curr.add(nums[i]);
+                used[i] = true;
+                last = nums[i];
+                backtrack(curr, res, nums, used);
+                curr.remove(curr.size() - 1);
+                used[i] = false;
             }
         }
     }
 
+    /*
+    Backtracking with pruning to avoid duplicates. Very similar to the solution
+    above, but instead of using a local variable, we can simply use i - 1 to
+    check the previous element.
+
+    But the check includes a specific condition: !used[i - 1]. If the previous
+    element was not used, but it has the same value as the current element, we
+    skip the current subtree/branch because the previous element was backtracked
+    (in the previous iteration, we undid the used[i] = true modification).
+    If we have the opposite (the current element has the same value as the previous
+    element, but the previous element was already used in an earlier slot),
+    then we can use the current duplicate element in the current slot.
+
+                []
+         /      ✂️       \
+        [1a]    [1b]      [2]
+        /    \            /   ✂️
+    [1a,1b] [1a,2]   [2,1a] [2,1b]
+
+    Also requires sorting.
+
+    Same time and space complexities as Solution2 above.
+    */
     class Solution3 {
         public List<List<Integer>> permuteUnique(int[] nums) {
             List<List<Integer>> res = new ArrayList<>();
@@ -91,6 +172,18 @@ public class P_47_PermutationsII {
         }
     }
 
+    /*
+    Backtracking with pruning to avoid duplicates.
+
+    For this solution, we can use a hashmap to store the counts/frequencies of each
+    integer in the input array. When we build our possibility tree during backtracking,
+    we never run into duplicate subtrees because we iterate through the unique values
+    in the hashmap keys. If a key has a count greater than 1, that key can appear in
+    multiple slots.
+
+    Same time and space complexities as Solution2 and Solution3 above, but this
+    solution doesn't require sorting.
+    */
     class Solution4 {
         public List<List<Integer>> permuteUnique(int[] nums) {
             List<List<Integer>> res = new ArrayList<>();
