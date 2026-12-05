@@ -1,8 +1,66 @@
 import java.util.Arrays;
+import java.util.Stack;
 
 public class P_853_CarFleet {
     /*
-    
+    Sorting + greedy.
+
+    There are a few tricky parts to this problem. The first is identifying that we need
+    to calculate the time it takes for each car to reach the target based on its starting
+    position and its speed. I originally wrote out each car's simulation using [position,
+    speed] and each step below.
+
+    (10 - 7) / 1 = 3    [7, 1] 7 8 9 10
+    (10 - 4) / 2 = 3    [4, 2] 4 6 8 10
+    (10 - 1) / 2 = 4.5  [1, 2] 1 3 5 7  9
+    (10 - 0) / 1 = 10   [0, 1] 0 1 2 3  4 5 6 7 8 9 10
+
+    (10 - 4) / 2 = 3    [4, 2] 4 6 8 10
+    (10 - 1) / 3 = 3    [1, 3] 1 4 7 10
+
+    (10 - 4) / 1 = 6    [4, 1]
+    (10 - 2) / 3 = 2.67 [2, 3]
+    (10 - 0) / 2 = 5    [0, 2]
+
+    Calculating each car's position hour by hour through brute force would have been
+    very inefficient, so we need something else to quantify each car. We are given each
+    car's position and speed, so we can use algebra to find its time to target.
+
+    target = position + speed * time
+    target - position = speed * time
+    TIME = (target - position) / speed
+
+    Once we have the time for each car, we need to sort the cars based on their starting
+    positions, because "a car can not pass another car ahead of it". That means if a
+    farther car (smaller initial position) takes equal or less time to reach the target,
+    it will catch up to the fleet in front and join it.
+
+    Since each car has 2 important pieces of info, position and time, we can create a 2D
+    time array and then sort it in descending order so the closer cars (larger initial
+    position) come first.
+
+    The problem constraints state that there is at least one car, which means that there
+    is at least 1 fleet, so the count starts at 1. If Car B is behind Car A, and Car B
+    has a smaller or equal time, it forms a fleet and must drive at the same speed as Car A - 
+    that means if an index has a smaller position value and smaller time value than the
+    fleetTime in front of it, we don't do anything, we don't increment the counter. We don't
+    update the fleetTime either because the fleetTime stays the same - it's the time of
+    the slowest car.
+
+    On the other hand, if a later index has a larger time, we know that it will never 
+    catch up to the fleet in front, which means that this is a new fleet, and this new
+    fleet sets the new fleetTime.
+
+    This approach is considered greedy because at each iteration, we only consider larger
+    times when we count the fleets.
+
+    Time: O(n + n log n + n) => O(n log n)
+    - O(n) to iterate through all the positions and speeds
+    - O(n log n) to sort the positions (and times)
+    - O(n) to iterate through the times
+
+    Space: O(n)
+    - O(n) for the time array
     */
     public int carFleet(int target, int[] position, int[] speed) {
         double[][] time = new double[position.length][2];
@@ -24,6 +82,38 @@ public class P_853_CarFleet {
         }
 
         return count;
+    }
+
+    /*
+    Sorting + monotonic stack.
+
+    Similar to the solution above, but we use a monotonic stack to count the fleets. The stack's
+    size represents the number of fleets, which means that it must be in ascending time values -
+    if a later index has a larger time, we push it onto the stack. If a later index has a smaller
+    time, we do nothing.
+
+    Same time and space complexities as the solution above, but this approach also has O(n) for 
+    the stack.
+    */
+    public int v2(int target, int[] position, int[] speed) {
+        double[][] time = new double[position.length][2];
+        for (int i = 0; i < position.length; i++) {
+            time[i] =
+                new double[] {(double) position[i], (double) (target - position[i]) / speed[i]};
+        }
+
+        Arrays.sort(time, (a, b) -> {
+            return Double.compare(b[0], a[0]);
+        });
+
+        Stack<Double> stack = new Stack<>();
+        for (double[] t : time) {
+            if (stack.isEmpty() || stack.peek() < t[1]) {
+                stack.push(t[1]);
+            }
+        }
+
+        return stack.size();
     }
 
     public static void main(String[] args) {
@@ -76,7 +166,28 @@ public class P_853_CarFleet {
         }
 
         System.out.println("\n" + "=".repeat(50));
+
+        System.out.println("\nRunning tests for P_853_CarFleet.v2\n");
+        int pass2 = 0;
+
+        for (int i = 0; i < tests.length; i++) {
+            int target = (int) tests[i][0];
+            int[] position = (int[]) tests[i][1];
+            int[] speed = (int[]) tests[i][2];
+            int expected = (int) tests[i][3];
+            int actual = solver.v2(target, position, speed);
+
+            boolean ok = expected == actual;
+            if (ok) pass2++;
+
+            System.out.printf("Test %d: target=%d, position=%s, speed=%s => expected=%d, actual=%d => %s\n",
+                    i + 1, target, Arrays.toString(position), Arrays.toString(speed),
+                    expected, actual, (ok ? "PASS" : "FAIL"));
+        }
+
+        System.out.println("\n" + "=".repeat(50));
         System.out.printf("Overall Summary:\n");
         System.out.printf("carFleet: %d/%d tests passed\n", pass, tests.length);
+        System.out.printf("v2: %d/%d tests passed\n", pass2, tests.length);
     }
 }
