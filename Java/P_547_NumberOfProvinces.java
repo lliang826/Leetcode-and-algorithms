@@ -209,6 +209,50 @@ public class P_547_NumberOfProvinces {
         }
     }
 
+    class Solution5 {
+        private List<List<Integer>> list;
+        private boolean[] seen;
+
+        public int findCircleNum(int[][] isConnected) {
+            int n = isConnected.length;
+            list = new ArrayList<>();
+            seen = new boolean[n];
+            int count = 0;
+
+            buildGraph(isConnected, n);
+
+            for (int i = 0; i < list.size(); i++) {
+                if (!seen[i]) {
+                    count++;
+                    dfs(i);
+                }
+            }
+
+            return count;
+        }
+
+        private void dfs(int i) {
+            seen[i] = true;
+            for (Integer city : list.get(i)) {
+                if (!seen[city]) {
+                    dfs(city);
+                }
+            }
+        }
+
+        private void buildGraph(int[][] isConnected, int n) {
+            for (int i = 0; i < n; i++) {
+                list.add(new ArrayList<>());
+
+                for (int j = 0; j < n; j++) {
+                    if (isConnected[i][j] == 1) {
+                        list.get(i).add(j);
+                    }
+                }
+            }
+        }
+    }
+
     public static void main(String[] args) {
         P_547_NumberOfProvinces outer = new P_547_NumberOfProvinces();
 
@@ -226,7 +270,7 @@ public class P_547_NumberOfProvinces {
         };
         int[] expected = {2, 3, 1, 1, 1, 2, 2, 1, 5, 2};
 
-        String[] names = {"Solution", "Solution2", "Solution3", "Solution4"};
+        String[] names = {"Solution", "Solution2", "Solution3", "Solution4", "Solution5"};
         int[] passCounts = new int[names.length];
 
         for (int s = 0; s < names.length; s++) {
@@ -237,7 +281,8 @@ public class P_547_NumberOfProvinces {
                     case 0: actual = outer.new Solution().findCircleNum(inputs[i]); break;
                     case 1: actual = outer.new Solution2().findCircleNum(inputs[i]); break;
                     case 2: actual = outer.new Solution3().findCircleNum(inputs[i]); break;
-                    default: actual = outer.new Solution4().findCircleNum(inputs[i]); break;
+                    case 3: actual = outer.new Solution4().findCircleNum(inputs[i]); break;
+                    default: actual = outer.new Solution5().findCircleNum(inputs[i]); break;
                 }
                 boolean ok = actual == expected[i];
                 if (ok) passCounts[s]++;
