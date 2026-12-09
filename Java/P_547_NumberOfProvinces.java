@@ -209,6 +209,16 @@ public class P_547_NumberOfProvinces {
         }
     }
 
+    /*
+    Time: O(n^2 + n^2) => O(n^2)
+    - O(n^2) to build the graph/adjacency list
+    - O(n^2) to perform DFS on all nodes, O(nodes + edges) => O(n^2) in the worst case scenario if every node is connected to every other node
+    
+    Space: O(n^2 + n + n) => O(n^2)
+    - O(n^2) to store the adjacency list
+    - O(n) to store the seen array
+    - O(n) for the recursive call stack
+    */
     class Solution5 {
         private List<List<Integer>> list;
         private boolean[] seen;
