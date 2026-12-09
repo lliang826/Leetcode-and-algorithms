@@ -6,7 +6,22 @@ import java.util.Queue;
 
 public class P_621_TaskScheduler {
     /*
-    TODO: add analysis
+    HashMap + maxHeap + Queue
+
+    Bit of a tricky problem.
+    
+    Since tasks can appear more than once, we need a hashmap to count the frequency
+    of each letter task. Then, we need to use a greedy approach: We have to do the
+    highest frequency task first because there's a cooldown; doing it first allows
+    us to do other tasks in between while we wait. Otherwise, the total number of
+    intervals could increase, but the problem wants us to find the minimum.
+
+    To find the highest frequency task, we can use a maxHeap. Then, we need a Queue
+    to store the tasks that are on cooldown: each Queue item contains the task and
+    its last run cycle. The element at the front of the queue is always the next one
+    to be re-added to the maxHeap and run again. Each cycle can only process a single
+    task, so we know that the element at the front of the queue was processed before
+    all the other elements in the queue. 
 
     Time: O(N + T) => O(T), where N is the number of tasks and T is the number of time steps (the answer)
     - O(N) to iterate through the input char array to count frequencies
