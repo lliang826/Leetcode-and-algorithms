@@ -1,5 +1,20 @@
+import java.util.HashMap;
+import java.util.Map;
+
 public class P_208_ImplementTriePrefixTree {
     /*
+    A trie is a prefix tree data structure used to efficiently store and retrieve characters
+    in a dataset of strings. A hashset or a hashmap is very efficient for string lookup,
+    but when we need to check for a prefix (if a string starts with a certain pattern),
+    a trie is much faster than iterating through all strings, and iterating through all
+    characters within each string.
+    
+    In a trie, each node has up to one child node for each letter. Since the characters have a given
+    range (e.g., all lowercase or all uppercase letters), we can use an array in each node,
+    where the index represents the character. Or we can use a hashmap.
+    A single downward path represents a string (the last character/node should have a boolean
+    to denote the end of the string).
+    
     Time: all 3 methods are O(n)
     - O(n) for insert(), iterating through all characters in the input word
     - O(n) for search(), iterating through all characters in the input word
@@ -64,7 +79,7 @@ public class P_208_ImplementTriePrefixTree {
     }
 
     /*
-    Similar to Solution1 above, but we use a helper method for the repeated
+    Similar to the solution above, but we use a helper method for the repeated
     code in search() and startsWith().
     
     Same time and space complexities as Solution1.
@@ -117,6 +132,67 @@ public class P_208_ImplementTriePrefixTree {
                         return null;
                     } else {
                         curr = curr.children[index];
+                    }
+                }
+                return curr;
+            }
+        }
+    }
+
+    /*
+    Hashmap approach instead of array.
+    
+    Same time and space complexities as the solutions above.
+    */
+    class Solution3 {
+        class TrieNode {
+            Map<Character, TrieNode> map = new HashMap<>();
+            boolean end = false;
+        }
+
+        class Trie {
+            private TrieNode root;
+
+            public Trie() {
+                root = new TrieNode();
+            }
+
+            public void insert(String word) {
+                TrieNode curr = root;
+                for (int i = 0; i < word.length(); i++) {
+                    char c = word.charAt(i);
+                    if (!curr.map.containsKey(c)) {
+                        TrieNode next = new TrieNode();
+                        curr.map.put(c, next);
+                        curr = next;
+                    } else {
+                        curr = curr.map.get(c);
+                    }
+                }
+                curr.end = true;
+            }
+
+            public boolean search(String word) {
+                TrieNode curr = root;
+                curr = findNode(word, curr);
+                if (curr == null) {
+                    return false;
+                }
+                return curr.end;
+            }
+
+            public boolean startsWith(String prefix) {
+                TrieNode curr = root;
+                return findNode(prefix, curr) != null;
+            }
+
+            private TrieNode findNode(String prefix, TrieNode curr) {
+                for (int i = 0; i < prefix.length(); i++) {
+                    char c = prefix.charAt(i);
+                    if (!curr.map.containsKey(c)) {
+                        return null;
+                    } else {
+                        curr = curr.map.get(c);
                     }
                 }
                 return curr;
@@ -282,9 +358,69 @@ public class P_208_ImplementTriePrefixTree {
         }
         System.out.printf("Summary: %d/%d tests passed.\n", pass2, totalTests2);
 
+        // Extra tests for Solution3 only: map children accept any character, unlike the 26-slot arrays
+        String[][][] extendedTestSets = new String[][][] {
+            // Test 10: Uppercase, digits, and symbols; lookups are case-sensitive
+            {
+                { "insert", "Hello", null },
+                { "insert", "C++", null },
+                { "insert", "a1-b2", null },
+                { "search", "Hello", "true" },
+                { "search", "hello", "false" },
+                { "startsWith", "He", "true" },
+                { "startsWith", "he", "false" },
+                { "search", "C++", "true" },
+                { "search", "C+", "false" },
+                { "startsWith", "C+", "true" },
+                { "startsWith", "a1-", "true" },
+                { "search", "a1-b2", "true" }
+            }
+        };
+
+        System.out.println("\n" + "=".repeat(50));
+        System.out.println("Running tests for P_208_ImplementTriePrefixTree.Solution3.Trie\n");
+        int pass3 = 0;
+        int totalTests3 = 0;
+
+        String[][][][] solution3Suites = new String[][][][] { testSets, extendedTestSets };
+        int setNumber = 0;
+        for (String[][][] suite : solution3Suites) {
+            for (int i = 0; i < suite.length; i++) {
+                Solution3 solution = outer.new Solution3();
+                Solution3.Trie trie = solution.new Trie();
+                String[][] testCase = suite[i];
+
+                System.out.printf("Test Set %d:\n", ++setNumber);
+                for (int j = 0; j < testCase.length; j++) {
+                    String op = testCase[j][0];
+                    String arg = testCase[j][1];
+                    String expectedStr = testCase[j][2];
+
+                    if (op.equals("insert")) {
+                        trie.insert(arg);
+                        System.out.printf("  insert(\"%s\")\n", arg);
+                        continue;
+                    }
+
+                    boolean expected = Boolean.parseBoolean(expectedStr);
+                    boolean actual = op.equals("search") ? trie.search(arg) : trie.startsWith(arg);
+
+                    boolean ok = expected == actual;
+                    totalTests3++;
+                    if (ok) pass3++;
+
+                    System.out.printf("  %s(\"%s\") => expected=%b, actual=%b => %s\n",
+                            op, arg, expected, actual, (ok ? "PASS" : "FAIL"));
+                }
+                System.out.println();
+            }
+        }
+        System.out.printf("Summary: %d/%d tests passed.\n", pass3, totalTests3);
+
         System.out.println("\n" + "=".repeat(50));
         System.out.printf("Overall Summary:\n");
         System.out.printf("Solution.Trie: %d/%d tests passed\n", pass, totalTests);
         System.out.printf("Solution2.Trie: %d/%d tests passed\n", pass2, totalTests2);
+        System.out.printf("Solution3.Trie: %d/%d tests passed\n", pass3, totalTests3);
     }
 }
