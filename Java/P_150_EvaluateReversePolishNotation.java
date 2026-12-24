@@ -1,20 +1,6 @@
 import java.util.Stack;
 
 public class P_150_EvaluateReversePolishNotation {
-    /*
-    Stack approach. In Reverse Polish Notation, an operator always applies to the two most recent values, so a
-    stack (last in, first out) is a natural fit.
-    If the token is a number, push it onto the stack. Otherwise it is an operator, so pop two values, perform the
-    arithmetic, and push the result back onto the stack. The last value left on the stack is the answer.
-    Order matters for subtraction and division: the first value popped is the right operand (b), and the second
-    value popped is the left operand (a).
-    Integer division in Java already truncates toward zero, which is what the problem asks for.
-
-    Time: O(n), where n is the number of tokens
-      - each token is processed once, and each push/pop is O(1)
-    Space: O(n) because of the stack
-      - in the worst case scenario, all of the numbers come before the operators
-    */
     class Solution {
         public int evalRPN(String[] tokens) {
             Stack<String> stack = new Stack<>();
