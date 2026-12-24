@@ -133,6 +133,57 @@ public class P_242_ValidAnagram {
         return true;
     }
 
+    public boolean isAnagramArray2(String s, String t) {
+        if (s.length() != t.length()) {
+            return false;
+        }
+
+        int[] freq = new int[26];
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            freq[c - 'a']++;
+        }
+
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            freq[c - 'a']--;
+        }
+
+        for (int i = 0; i < freq.length; i++) {
+            if (freq[i] != 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public boolean isAnagramMap2(String s, String t) {
+        if (s.length() != t.length()) {
+            return false;
+        }
+
+        Map<Character, Integer> map = new HashMap<>();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            map.put(c, map.getOrDefault(c, 0) + 1);
+        }
+
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (!map.containsKey(c)) {
+                return false;
+            }
+            if (map.get(c) == 1) {
+                map.remove(c);
+            } else {
+                map.put(c, map.get(c) - 1);
+            }
+        }
+
+        return map.isEmpty();
+    }
+
     public static void main(String[] args) {
         P_242_ValidAnagram solver = new P_242_ValidAnagram();
 
@@ -150,7 +201,7 @@ public class P_242_ValidAnagram {
         };
 
         System.out.println("Running tests for P_242_ValidAnagram.isAnagram\n");
-        int pass = 0;
+        int pass1 = 0;
         for (int i = 0; i < tests.length; i++) {
             String s = tests[i][0];
             String t = tests[i][1];
@@ -158,15 +209,15 @@ public class P_242_ValidAnagram {
             boolean actual = solver.isAnagram(s, t);
             boolean ok = (expected == actual);
             if (ok)
-                pass++;
+                pass1++;
             System.out.printf("Test %d: s=\"%s\", t=\"%s\" => expected=%b, actual=%b => %s\n",
                     i + 1, s, t, expected, actual, (ok ? "PASS" : "FAIL"));
         }
 
-        System.out.printf("\nSummary: %d/%d tests passed.\n", pass, tests.length);
+        System.out.println("\n" + "=".repeat(50));
 
-        System.out.println("Running tests for P_242_ValidAnagram.isAnagramImproved\n");
-        pass = 0;
+        System.out.println("\nRunning tests for P_242_ValidAnagram.isAnagramImproved\n");
+        int pass2 = 0;
         for (int i = 0; i < tests.length; i++) {
             String s = tests[i][0];
             String t = tests[i][1];
@@ -174,15 +225,15 @@ public class P_242_ValidAnagram {
             boolean actual = solver.isAnagramImproved(s, t);
             boolean ok = (expected == actual);
             if (ok)
-                pass++;
+                pass2++;
             System.out.printf("Test %d: s=\"%s\", t=\"%s\" => expected=%b, actual=%b => %s\n",
                     i + 1, s, t, expected, actual, (ok ? "PASS" : "FAIL"));
         }
 
-        System.out.printf("\nSummary: %d/%d tests passed.\n", pass, tests.length);
+        System.out.println("\n" + "=".repeat(50));
 
-        System.out.println("Running tests for P_242_ValidAnagram.isAnagramArray\n");
-        pass = 0;
+        System.out.println("\nRunning tests for P_242_ValidAnagram.isAnagramArray\n");
+        int pass3 = 0;
         for (int i = 0; i < tests.length; i++) {
             String s = tests[i][0];
             String t = tests[i][1];
@@ -190,11 +241,49 @@ public class P_242_ValidAnagram {
             boolean actual = solver.isAnagramArray(s, t);
             boolean ok = (expected == actual);
             if (ok)
-                pass++;
+                pass3++;
             System.out.printf("Test %d: s=\"%s\", t=\"%s\" => expected=%b, actual=%b => %s\n",
                     i + 1, s, t, expected, actual, (ok ? "PASS" : "FAIL"));
         }
 
-        System.out.printf("\nSummary: %d/%d tests passed.\n", pass, tests.length);
+        System.out.println("\n" + "=".repeat(50));
+
+        System.out.println("\nRunning tests for P_242_ValidAnagram.isAnagramArray2\n");
+        int pass4 = 0;
+        for (int i = 0; i < tests.length; i++) {
+            String s = tests[i][0];
+            String t = tests[i][1];
+            boolean expected = Boolean.parseBoolean(tests[i][2]);
+            boolean actual = solver.isAnagramArray2(s, t);
+            boolean ok = (expected == actual);
+            if (ok)
+                pass4++;
+            System.out.printf("Test %d: s=\"%s\", t=\"%s\" => expected=%b, actual=%b => %s\n",
+                    i + 1, s, t, expected, actual, (ok ? "PASS" : "FAIL"));
+        }
+
+        System.out.println("\n" + "=".repeat(50));
+
+        System.out.println("\nRunning tests for P_242_ValidAnagram.isAnagramMap2\n");
+        int pass5 = 0;
+        for (int i = 0; i < tests.length; i++) {
+            String s = tests[i][0];
+            String t = tests[i][1];
+            boolean expected = Boolean.parseBoolean(tests[i][2]);
+            boolean actual = solver.isAnagramMap2(s, t);
+            boolean ok = (expected == actual);
+            if (ok)
+                pass5++;
+            System.out.printf("Test %d: s=\"%s\", t=\"%s\" => expected=%b, actual=%b => %s\n",
+                    i + 1, s, t, expected, actual, (ok ? "PASS" : "FAIL"));
+        }
+
+        System.out.println("\n" + "=".repeat(50));
+        System.out.printf("Overall Summary:\n");
+        System.out.printf("isAnagram: %d/%d tests passed\n", pass1, tests.length);
+        System.out.printf("isAnagramImproved: %d/%d tests passed\n", pass2, tests.length);
+        System.out.printf("isAnagramArray: %d/%d tests passed\n", pass3, tests.length);
+        System.out.printf("isAnagramArray2: %d/%d tests passed\n", pass4, tests.length);
+        System.out.printf("isAnagramMap2: %d/%d tests passed\n", pass5, tests.length);
     }
 }
